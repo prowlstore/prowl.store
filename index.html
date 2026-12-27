@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Prowl - Official Gaming Store</title>
+  <!-- FontAwesome untuk ikon -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --bg-dark: #090d16;
+      --card-bg: #111827;
+      --border-color: #1f2937;
+      --text-main: #ffffff;
+      --text-muted: #9ca3af;
+      --accent-red: #ff3366;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
+    body { background-color: var(--bg-dark); color: var(--text-main); padding-bottom: 80px; }
+    
+    header { background-color: var(--card-bg); padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); position: sticky; top: 0; z-index: 100; }
+    .brand-logo { position: relative; width: 122px; height: 34px; overflow: hidden; flex-shrink: 0; }
+    .brand-logo video, .brand-logo img { position: absolute; left: -18.8px; top: -3px; width: 160px; height: 40px; display: block; pointer-events: none; }
+    .header-right { display: flex; align-items: center; gap: 4px; }
+    .lang-badge { background-color: var(--border-color); color: var(--text-main); padding: 4px 6px; border-radius: 5px; font-size: 0.7rem; font-weight: 600; display: flex; align-items: center; gap: 3px; }
+    .header-icon-btn { background-color: var(--border-color); border: none; color: var(--text-main); padding: 4px 7px; border-radius: 5px; cursor: pointer; display: flex; align-items: center; gap: 3px; font-size: 0.72rem; font-weight: 600; text-decoration: none; transition: 0.2s; position: relative; }
+    .header-icon-btn:hover { border-color: var(--accent-red); }
+    .search-icon-btn { background-color: var(--border-color); border: none; color: var(--accent-red); width: 28px; height: 28px; border-radius: 5px; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 0.8rem; transition: 0.2s; }
+    .search-icon-btn:hover { background-color: var(--accent-red); color: white; }
+    .header-badge { background-color: var(--accent-red); color: white; border-radius: 50%; width: 14px; height: 14px; font-size: 0.55rem; display: flex; align-items: center; justify-content: center; }
+
+    .container { max-width: 1000px; margin: 0 auto; padding: 15px; }
+    
+    .search-box { margin-bottom: 20px; position: relative; display: none; }
+    .search-input { width: 100%; padding: 12px 18px; background-color: var(--card-bg); border: 1px solid var(--border-color); border-radius: 8px; color: var(--text-main); font-size: 0.95rem; outline: none; }
+    .search-results { position: absolute; top: 100%; left: 0; right: 0; background-color: var(--card-bg); border: 1px solid var(--border-color); border-radius: 8px; margin-top: 5px; max-height: 250px; overflow-y: auto; z-index: 200; display: none; box-shadow: 0 8px 20px rgba(0,0,0,0.6); }
+    .search-item { padding: 12px 15px; display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--text-main); border-bottom: 1px solid var(--border-color); transition: 0.2s; }
+    .search-item:last-child { border-bottom: none; }
+    .search-item:hover { background-color: #1f2937; }
+    .search-item img { width: 40px; height: 40px; object-fit: cover; border-radius: 6px; }
+    .search-item .item-title { font-size: 0.9rem; font-weight: 600; }
+    .search-item .item-cat { font-size: 0.75rem; color: var(--text-muted); }
+
+    .promo-slider-container { width: 100%; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5); margin-bottom: 25px; background-color: var(--card-bg); position: relative; }
+    .promo-slides { display: flex; width: 300%; transition: transform 0.5s ease-in-out; }
+    .promo-slide-img { width: 33.333%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; display: block; flex-shrink: 0; }
+    
+    .slider-dots { position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%); display: flex; gap: 6px; z-index: 10; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background-color: rgba(255, 255, 255, 0.4); cursor: pointer; transition: 0.3s; }
+    .dot.active { background-color: var(--accent-red); width: 20px; border-radius: 4px; }
+
+    .section-title { 
+      font-size: 1.05rem; 
+      font-weight: 700; 
+      margin-bottom: 4px; 
+      margin-top: 25px; 
+      display: flex; 
+      align-items: center; 
+      justify-content: space-between; 
+    }
+    .section-subtitle { 
+      font-size: 0.8rem; 
+      color: var(--text-muted); 
+      margin-bottom: 12px; 
+    }
+    .link-lihat-semua {
+      font-size: 0.8rem;
+      color: #3b82f6;
+      text-decoration: none;
+      font-weight: 600;
+    }
+    
+    /* KATEGORI HORIZONTAL & TOMBOL PANAH GESER */
+    .scroll-wrapper {
+      position: relative;
+    }
+    .game-grid-horizontal { 
+      display: flex; 
+      gap: 12px; 
+      overflow-x: auto; 
+      scroll-behavior: smooth;
+      -webkit-overflow-scrolling: touch;
+      padding: 5px 35px 15px 5px; 
+    }
+    .game-grid-horizontal::-webkit-scrollbar {
+      display: none; 
+    }
+    .game-card-hz { 
+      background-color: var(--card-bg); 
+      border: 1px solid var(--border-color); 
+      border-radius: 12px; 
+      padding: 10px 4px; 
+      text-align: center; 
+      text-decoration: none; 
+      color: var(--text-main); 
+      transition: transform 0.2s, border-color 0.2s; 
+      display: flex; 
+      flex-direction: column; 
+      align-items: center; 
+      flex: 0 0 82px; 
+      cursor: pointer;
+    }
+    .game-card-hz:hover { transform: translateY(-2px); border-color: var(--accent-red); }
+    .game-card-hz img { width: 42px; height: 42px; object-fit: cover; border-radius: 8px; margin-bottom: 5px; background-color: #111827; }
+    .game-card-hz .title { font-size: 0.7rem; font-weight: 600; line-height: 1.1; margin-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; width: 100%; }
+    .game-card-hz .sub { font-size: 0.62rem; color: var(--text-muted); }
+
+    /* TAMPILAN POPULAR GAMES */
+    .pop-game-wrapper { 
+      display: flex; 
+      gap: 12px; 
+      overflow-x: auto; 
+      scroll-behavior: smooth;
+      -webkit-overflow-scrolling: touch;
+      margin: 0 -15px; 
+      padding: 5px 15px 15px 15px; 
+    }
+    .pop-game-wrapper::-webkit-scrollbar { display: none; }
+    .pop-game-item { 
+      flex: 0 0 85px; 
+      display: flex; 
+      flex-direction: column; 
+      align-items: center; 
+      text-decoration: none; 
+    }
+    .pop-game-item img { 
+      width: 85px; 
+      height: 85px; 
+      border-radius: 16px; 
+      object-fit: cover; 
+      margin-bottom: 8px; 
+      border: 1px solid var(--border-color);
+      background-color: #111827;
+    }
+    .pop-game-item .pop-title { 
+      font-size: 0.72rem; 
+      color: var(--text-main); 
+      font-weight: 600; 
+      text-align: center; 
+      line-height: 1.2; 
+      display: -webkit-box; 
+      -webkit-line-clamp: 2; 
+      -webkit-box-orient: vertical; 
+      overflow: hidden; 
+    }
+
+    /* Tombol Panah Melayang di Kanan Kategori (Opasitas 100%) */
+    .scroll-arrow-btn {
+      position: absolute;
+      right: 0;
+      top: 40%;
+      transform: translateY(-50%);
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background-color: var(--card-bg);
+      border: 1px solid var(--border-color);
+      color: var(--accent-red);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 10;
+      font-size: 1rem;
+      transition: 0.2s;
+      opacity: 1; 
+    }
+    .scroll-arrow-btn:active, .scroll-arrow-btn:hover {
+      background-color: var(--accent-red);
+      color: white;
+    }
+    
+    /* STYLING MODAL / POP-UP MINIMALIS */
+    .modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background-color: rgba(0, 0, 0, 0.7); z-index: 200; display: none; backdrop-filter: blur(3px); align-items: flex-end; }
+    .modal-content { background-color: var(--card-bg); border-top: 1px solid var(--border-color); border-top-left-radius: 20px; border-top-right-radius: 20px; padding: 20px; width: 100%; max-height: 85vh; overflow-y: auto; }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; border-bottom: 1px solid var(--border-color); padding-bottom: 10px; }
+    .modal-title { font-size: 1rem; font-weight: 700; }
+    .close-modal { background: none; border: none; color: var(--text-muted); font-size: 1.2rem; cursor: pointer; }
+    
+    .cart-items-list { max-height: 180px; overflow-y: auto; margin-bottom: 15px; display: grid; gap: 8px; }
+    .cart-item-row { background-color: var(--bg-dark); border: 1px solid var(--border-color); border-radius: 8px; padding: 10px; display: flex; justify-content: space-between; align-items: center; font-size: 0.82rem; }
+    .cart-item-info .c-name { font-weight: 600; margin-bottom: 2px; }
+    .cart-item-info .c-price { color: var(--accent-red); font-weight: 700; }
+    .btn-remove-item { background: none; border: none; color: #ef4444; cursor: pointer; font-size: 0.9rem; }
+    .checkout-summary { background-color: var(--bg-dark); border-radius: 8px; padding: 10px; margin-bottom: 12px; font-size: 0.8rem; color: var(--text-muted); line-height: 1.5; }
+    .checkout-summary b { color: var(--text-main); }
+    .btn-confirm-order { background-color: var(--accent-red); color: white; border: none; width: 100%; padding: 14px; border-radius: 10px; font-size: 0.95rem; font-weight: 700; cursor: pointer; text-align: center; text-decoration: none; display: block; }
+
+    .contact-card-btn {
+      background-color: var(--bg-dark);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 12px 15px;
+      text-decoration: none;
+      color: var(--text-main);
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.9rem;
+      transition: 0.2s;
+    }
+    .contact-card-btn:hover {
+      border-color: var(--accent-red);
+      background-color: #1f2937;
+    }
+
+    .admin-note-box {
+      background-color: rgba(255, 51, 102, 0.08);
+      border: 1px solid rgba(255, 51, 102, 0.3);
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-bottom: 15px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+      text-align: center;
+    }
+    .admin-note-box b {
+      color: var(--accent-red);
+    }
+
+    /* --- CSS NAVIGASI BAWAH PROWL STORE --- */
+    .aaq-bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 65px;
+      background-color: var(--card-bg);
+      border-top: 1px solid var(--border-color);
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      z-index: 150;
+      box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.5);
+      padding: 0 10px;
+    }
+
+    .aaq-nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-decoration: none;
+      color: var(--text-muted);
+      font-size: 11px;
+      font-family: sans-serif;
+      transition: color 0.2s ease;
+      cursor: pointer;
+      background: none;
+      border: none;
+    }
+
+    .aaq-nav-item i {
+      font-size: 18px;
+      margin-bottom: 4px;
+    }
+
+    .aaq-nav-item:hover, .aaq-nav-item.active {
+      color: var(--accent-red);
+    }
+
+    .aaq-nav-center {
+      position: relative;
+      top: -16px;
+    }
+
+    .aaq-fab-btn {
+      width: 50px;
+      height: 50px;
+      background-color: var(--accent-red);
+      border: 3px solid var(--bg-dark);
+      border-radius: 50%;
+      color: #ffffff;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(255, 51, 102, 0.4);
+      transition: transform 0.2s ease;
+      text-decoration: none;
+    }
+
+    .aaq-fab-btn:active {
+      transform: scale(0.95);
+    }
+
+    footer { text-align: center; padding: 25px 15px; font-size: 0.82rem; color: var(--text-muted); border-top: 1px solid var(--border-color); background-color: var(--card-bg); margin-top: 30px; line-height: 1.6; }
+    footer span { color: var(--text-main); font-weight: 600; }
+  </style>
+  <link rel="stylesheet" href="css/bat-hero.css">
+  <link rel="stylesheet" href="css/cat-hero.css">
+</head>
+<body>
+
+  <header>
+    <div class="brand-logo">
+      <video class="brand-video" autoplay muted loop playsinline preload="auto" poster="images/prowl_logo_panjang_transparan.png" aria-label="PROWL"><source src="images/prowl_logo_panjang_transparan.mp4" type="video/webm"></video><script>(function(){var v=document.currentScript.previousElementSibling;if(!v)return;function fb(){var i=new Image();i.src="images/prowl_logo_panjang_transparan.png";i.alt="PROWL";v.replaceWith(i);}var u=navigator.userAgent,ios=/iPad|iPhone|iPod/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1),sf=/Safari/.test(u)&&!/Chrome|Chromium|Android|Edg|OPR/.test(u);if(ios||sf){fb();return;}var s=v.querySelector("source");if(s)s.addEventListener("error",fb);v.addEventListener("error",fb);})();</script>
+    </div>
+    <div class="header-right">
+      <button class="search-icon-btn" onclick="toggleSearch()" title="Cari">
+        🔍
+      </button>
+      <div class="lang-badge">
+        <span>🇮🇩</span> ID
+      </div>
+      <button class="header-icon-btn" onclick="openCartModal()" title="Keranjang">
+        🛒 <span class="header-badge" id="mainCartBadge">0</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="container">
+    
+    <div class="search-box" id="searchBoxContainer">
+      <input type="text" id="searchInput" class="search-input" placeholder="Cari Jasa Rekber, Joki, atau Item..." oninput="cariProduk()">
+      <div id="searchResults" class="search-results"></div>
+    </div>
+
+    <!-- BAT BACKGROUND + PROMO SLIDER -->
+    <section class="bat-hero" id="batHero" aria-label="PROWL - Official Gaming Store">
+      <div class="bh-scene" aria-hidden="true">
+        <div class="bh-sky"></div>
+        <div class="bh-moon"></div>
+        <div class="bh-grain"></div>
+        <svg class="bh-castle" viewBox="0 0 150 200" aria-hidden="true"><path d="M0 200V130H12V104L8 100L24 52L40 100L36 104V122H50V74L46 70L70 16L94 70L90 74V118H104V96L100 92L118 58L136 92L132 96V128H150V200Z"/><path d="M70 16V3L84 7L70 11Z"/><path class="bh-win" style="animation-delay:0s" d="M66 50v-8a4 4 0 0 1 8 0v8z"/><path class="bh-win" style="animation-delay:-1.1s" d="M58 96v-10a4 4 0 0 1 8 0v10z"/><path class="bh-win" style="animation-delay:-2.2s" d="M74 96v-10a4 4 0 0 1 8 0v10z"/><path class="bh-win" style="animation-delay:-0.6s" d="M66 150v-14a4 4 0 0 1 8 0v14z"/><path class="bh-win" style="animation-delay:-1.7s" d="M20 126v-9a4 4 0 0 1 8 0v9z"/><path class="bh-win" style="animation-delay:-2.6s" d="M114 120v-9a4 4 0 0 1 8 0v9z"/><path class="bh-win" style="animation-delay:-0.3s" d="M30 172v-12a4 4 0 0 1 8 0v12z"/><path class="bh-win" style="animation-delay:-1.4s" d="M108 174v-12a4 4 0 0 1 8 0v12z"/><circle class="bh-win" style="animation-delay:-.9s" cx="70" cy="118" r="4"/></svg>
+        <svg class="bh-tree" viewBox="0 0 120 200" aria-hidden="true"><path class="tk" d="M52 200C54 160 50 140 56 110C52 96 54 80 60 70L66 72C70 90 68 100 72 112C80 140 76 170 84 200Z"/><path stroke-width="5" d="M58 112C40 100 28 98 12 80"/><path stroke-width="3" d="M12 80C8 70 10 62 4 52M12 80L2 78"/><path stroke-width="4" d="M60 90C48 74 44 60 34 44"/><path stroke-width="2" d="M34 44L28 30M42 62L26 58"/><path stroke-width="4" d="M64 72C66 56 62 44 70 28"/><path stroke-width="2" d="M70 28L64 12M68 40L82 30"/><path stroke-width="4" d="M68 100C84 88 94 86 108 70"/><path stroke-width="2" d="M108 70L114 54M96 82L112 88"/><path stroke-width="3" d="M70 120C84 116 98 120 114 110"/></svg>
+        <div class="bh-fog"></div><div class="bh-fog b"></div>
+      </div>
+      <div class="bh-bats" aria-hidden="true"></div>
+      <!-- KUCING HITAM DI ATAS BANNER -->
+      <div class="bh-cat" aria-hidden="true"><canvas width="223" height="240"></canvas></div>
+      <!-- PROMO SLIDER -->
+      <div class="promo-slider-container">
+      <div class="promo-slides" id="promoSlides">
+        <img src="images/banner1.jpg" alt="Banner 1" class="promo-slide-img">
+        <img src="images/banner2.jpg" alt="Banner 2" class="promo-slide-img">
+        <img src="images/banner3.jpg" alt="Banner 3" class="promo-slide-img">
+      </div>
+      <div class="slider-dots" id="sliderDots">
+        <span class="dot active" onclick="currentSlide(0)"></span>
+        <span class="dot" onclick="currentSlide(1)"></span>
+        <span class="dot" onclick="currentSlide(2)"></span>
+      </div>
+    </div>
+ 
+    </section>
+
+    <!-- POPULAR GAMES (Tombol "Lihat semua" diarahkan ke games.html) -->
+    <div class="section-title">
+      <div>Popular Games</div>
+      <a href="games.html" class="link-lihat-semua">Lihat semua</a>
+    </div>
+    <div class="pop-game-wrapper">
+      <a href="detail-game.html?game=undawn" class="pop-game-item">
+        <img src="images/icon-undawn.jpg" alt="Garena Undawn" onerror="this.src='images/icon.jpg'">
+        <div class="pop-title">Garena Undawn</div>
+      </a>
+      <a href="detail-game.html?game=nte" class="pop-game-item">
+        <img src="images/nte-icon.jpg" alt="Neverness to Everness" onerror="this.src='images/icon.jpg'">
+        <div class="pop-title">Neverness to Everness</div>
+      </a>
+      <a href="detail-game.html?game=silverpalace" class="pop-game-item">
+        <img src="images/silverpalace-icon.jpg" alt="Silver Palace" onerror="this.src='images/icon.jpg'">
+        <div class="pop-title">Silver Palace</div>
+      </a>
+      <a href="detail-game.html?game=vampir" class="pop-game-item">
+        <img src="images/vampir-icon.jpg" alt="Vampir" onerror="this.src='images/icon.jpg'">
+        <div class="pop-title">Vampir</div>
+      </a>
+    </div>
+    
+    <div style="display: grid; grid-template-columns: 1fr; margin-top: 12px;">
+      <a href="rekber.html" class="game-card-hz" style="flex-direction: row; align-items: center; text-align: left; gap: 15px; padding: 12px 15px; flex: none;">
+        <div style="background: rgba(255, 51, 102, 0.1); border: 1px solid rgba(255, 51, 102, 0.3); border-radius: 8px; width: 42px; height: 42px; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; flex-shrink: 0;">🛡️</div>
+        <div>
+          <div class="title" style="font-size: 0.9rem;">REKBER</div>
+          <div class="sub">Klik untuk Cek Fee</div>
+        </div>
+      </a>
+    </div>
+
+    <!-- KATEGORI UTAMA -->
+    <div class="scroll-wrapper" style="margin-top: 25px;">
+      <div class="game-grid-horizontal" id="categoryGrid">
+        <a href="game-currency.html" class="game-card-hz">
+          <img src="images/icon-gamecurrency.jpg" alt="Game Currency">
+          <div class="title">Currency</div>
+          <div class="sub">(2)</div>
+        </a>
+        <a href="jasa-joki.html" class="game-card-hz">
+          <img src="images/icon-jasajoki.jpg" alt="Jasa Joki">
+          <div class="title">Jasa Joki</div>
+          <div class="sub">(4)</div>
+        </a>
+        <a href="item-game.html" class="game-card-hz">
+          <img src="images/icon-item.jpg" alt="Item Game">
+          <div class="title">Item Game</div>
+          <div class="sub">(4)</div>
+        </a>
+        <a href="akun.html" class="game-card-hz">
+          <img src="images/icon-akun.jpg" alt="Akun Game">
+          <div class="title">Akun Game</div>
+          <div class="sub">(4)</div>
+        </a>
+        <div class="game-card-hz" onclick="alert('Kategori Game Voucher Segera Hadir!')">
+          <img src="images/icon-gamevoucher.jpg" alt="Game Voucher">
+          <div class="title" style="font-size: 0.62rem; line-height: 12.32px;">Game Voucher</div>
+          <div class="sub">Segera</div>
+        </div>
+        <div class="game-card-hz" onclick="alert('Kategori Top Up Segera Hadir!')">
+          <img src="images/icon-topup.jpg" alt="Top Up Game" onerror="this.src='images/sample.png'">
+          <div class="title">Top Up</div>
+          <div class="sub">Segera</div>
+        </div>
+        <div class="game-card-hz" onclick="alert('Kategori Booster Sosmed Segera Hadir!')">
+          <img src="images/icon-booster-sosmed.jpg" alt="Booster Sosmed" onerror="this.src='images/sample.png'">
+          <div class="title">Sosmed</div>
+          <div class="sub">Segera</div>
+        </div>
+        <div class="game-card-hz" onclick="alert('Kategori Pulsa Segera Hadir!')">
+          <img src="images/icon-pulsa.jpg" alt="Pulsa & SIM" onerror="this.src='images/sample.png'">
+          <div class="title">Pulsa</div>
+          <div class="sub">Segera</div>
+        </div>
+        <a href="aplikasi.html" class="game-card-hz">
+          <img src="images/icon-aplikasi-software.jpg" alt="Aplikasi">
+          <div class="title">Aplikasi</div>
+          <div class="sub">(1)</div>
+        </a>
+      </div>
+      
+      <!-- TOMBOL PANAH GESER KANAN -->
+      <button class="scroll-arrow-btn" onclick="document.getElementById('categoryGrid').scrollBy({left: 150, behavior: 'smooth'})" title="Geser ke kanan">
+        <i class="fas fa-chevron-right"></i>
+      </button>
+    </div>
+     <!-- PALING BANYAK DICARI -->
+    <div class="section-title">
+      <div>🔥 Paling Banyak Dicari!</div>
+    </div>
+    <div class="section-subtitle">Beberapa produk yang paling populer saat ini.</div>
+    
+    </div>
+    
+  <!-- MODAL KELOLA KERANJANG -->
+  <div class="modal-overlay" id="checkoutModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <div class="modal-title" id="modalTitle">Keranjang Belanja</div>
+        <button class="close-modal" onclick="closeCheckoutModal()">✕</button>
+      </div>
+
+      <div id="cartSection">
+        <div class="cart-items-list" id="cartItemsContainer"></div>
+        <div class="checkout-summary" id="cartSummaryTotal">Total Belanja: <b>Rp 0</b></div>
+        <a id="cartWaBtn" href="#" target="_blank" class="btn-confirm-order" style="text-align: center; display: none; margin-bottom: 10px;">
+          Kirim Pesanan via WhatsApp
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL POP-UP KONTAK & MEDIA SOSIAL -->
+  <div class="modal-overlay" id="adminModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <div class="modal-title">Hubungi Admin & Sosmed</div>
+        <button class="close-modal" onclick="closeAdminModal()">✕</button>
+      </div>
+      
+      <div class="admin-note-box">
+        ⚠️ Mohon bersabar dan <b>jangan spam chat</b>. Pesan Anda pasti akan dibalas oleh admin sesuai antrean. Terima kasih!
+      </div>
+
+      <div style="display: grid; gap: 8px; margin-bottom: 10px;">
+        <a href="https://wa.me/6285137997544" target="_blank" class="contact-card-btn">
+          <img src="images/icon-wa.jpg" alt="WA" style="width: 24px; height: 24px; border-radius: 5px; object-fit: cover;">
+          <span>WhatsApp</span>
+        </a>
+        <a href="https://www.instagram.com/aaqs.tore?psln=MTVwNTI1dnVkZGJrZQ==" target="_blank" class="contact-card-btn">
+          <img src="images/icon-ig.jpg" alt="IG" style="width: 24px; height: 24px; border-radius: 5px; object-fit: cover;">
+          <span>Instagram</span>
+        </a>
+        <a href="https://www.facebook.com/share/1dffrwPAKo/" target="_blank" class="contact-card-btn">
+          <img src="images/icon-fb.jpg" alt="FB" style="width: 24px; height: 24px; border-radius: 5px; object-fit: cover;">
+          <span>Facebook</span>
+        </a>
+        <a href="https://discord.com/users/1512298870326169600" target="_blank" class="contact-card-btn">
+          <img src="images/icon-dc.jpg" alt="DC" style="width: 24px; height: 24px; border-radius: 5px; object-fit: cover;">
+          <span>Discord</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- BILAH NAVIGASI BAWAH (BOTTOM BAR) -->
+  <nav class="aaq-bottom-nav">
+    <a href="index.html" class="aaq-nav-item active">
+      <i class="fas fa-home"></i>
+      <span>Beranda</span>
+    </a>
+    <a href="games.html" class="aaq-nav-item">
+      <i class="fas fa-gamepad"></i>
+      <span>Layanan</span>
+    </a>
+    
+    <div class="aaq-nav-center">
+      <a href="berita.html" class="aaq-fab-btn" title="Berita">
+        <i class="fas fa-newspaper"></i>
+      </a>
+    </div>
+
+    <a href="testimoni.html" class="aaq-nav-item">
+      <i class="fas fa-star"></i>
+      <span>Testimoni</span>
+    </a>
+    
+    <button class="aaq-nav-item" onclick="openAdminModal()">
+      <i class="fas fa-headset"></i>
+      <span>Admin</span>
+    </button>
+  </nav>
+
+  <footer>
+    <span>PROWL - Official Gaming Store</span><br>
+    Terpercaya & Aman<br><br>
+    &copy; 2026 Prowl. All Rights Reserved.
+  </footer>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function() {
+      let savedCart = JSON.parse(localStorage.getItem('cart')) || [];
+      document.getElementById('mainCartBadge').innerText = savedCart.length;
+    });
+
+    function openCartModal() {
+      let savedCart = JSON.parse(localStorage.getItem('cart')) || [];
+      document.getElementById('modalTitle').innerText = "Keranjang Belanja (" + savedCart.length + ")";
+      renderCartItemsMain();
+      document.getElementById('checkoutModal').style.display = 'flex';
+    }
+
+    function closeCheckoutModal() {
+      document.getElementById('checkoutModal').style.display = 'none';
+    }
+
+    function openAdminModal() {
+      document.getElementById('adminModal').style.display = 'flex';
+    }
+
+    function closeAdminModal() {
+      document.getElementById('adminModal').style.display = 'none';
+    }
+
+    function renderCartItemsMain() {
+      let savedCart = JSON.parse(localStorage.getItem('cart')) || [];
+      const container = document.getElementById('cartItemsContainer');
+      const waBtn = document.getElementById('cartWaBtn');
+
+      if (savedCart.length === 0) {
+        container.innerHTML = `<div style="text-align:center; color:var(--text-muted); padding:20px;">Keranjang Anda masih kosong.</div>`;
+        document.getElementById('cartSummaryTotal').innerHTML = `Total Belanja: <b>Rp 0</b>`;
+        waBtn.style.display = 'none';
+        return;
+      }
+
+      let html = "";
+      let totalSum = 0;
+      let itemsListStr = "";
+
+      savedCart.forEach((item, index) => {
+        totalSum += item.price;
+        itemsListStr += `- ${item.name} (${item.formatted})\n`;
+        html += `
+          <div class="cart-item-row">
+            <div class="cart-item-info">
+              <div class="c-name">${item.name}</div>
+              <div class="c-price">${item.formatted}</div>
+            </div>
+            <button class="btn-remove-item" onclick="removeFromCartMain(${index})">Hapus</button>
+          </div>
+        `;
+      });
+
+      container.innerHTML = html;
+      document.getElementById('cartSummaryTotal').innerHTML = `Total Belanja: <b style="color:var(--accent-red); font-size:1rem;">Rp ${totalSum.toLocaleString('id-ID')}</b>`;
+
+      const text = `Halo Admin PROWL Store, saya mau checkout pesanan dari keranjang:\n\n${itemsListStr}\n\n• Total Pembayaran: Rp ${totalSum.toLocaleString('id-ID')}\n\nMohon instruksi selanjutnya ya!`;
+      waBtn.href = `https://wa.me/6285137997544?text=${encodeURIComponent(text)}`;
+      waBtn.style.display = 'block';
+    }
+
+    function removeFromCartMain(index) {
+      let savedCart = JSON.parse(localStorage.getItem('cart')) || [];
+      savedCart.splice(index, 1);
+      localStorage.setItem('cart', JSON.stringify(savedCart));
+      document.getElementById('mainCartBadge').innerText = savedCart.length;
+      openCartModal();
+    }
+
+    function toggleSearch() {
+      const searchBox = document.getElementById("searchBoxContainer");
+      const searchInput = document.getElementById("searchInput");
+      if (searchBox.style.display === "block") {
+        searchBox.style.display = "none";
+      } else {
+        searchBox.style.display = "block";
+        searchInput.focus();
+        window.scrollTo({ top: searchBox.offsetTop - 70, behavior: 'smooth' });
+      }
+    }
+
+    const produkList = [
+      { nama: "Garena Undawn Gold", kategori: "Game Currency", url: "undawn-gold.html", img: "images/icon.jpg" },
+      { nama: "Garena Undawn Jasa Joki", kategori: "Jasa Joki", url: "jasa-joki.html", img: "images/icon.jpg" },
+      { nama: "Garena Undawn Item", kategori: "Item Game", url: "item-game.html", img: "images/icon.jpg" },
+      { nama: "Garena Undawn Akun", kategori: "Akun Game", url: "akun.html", img: "images/icon.jpg" },
+      { nama: "Silver Palace Jasa Joki", kategori: "Jasa Joki", url: "jasa-joki-silverpalace.html", img: "images/silverpalace-icon.jpg" },
+      { nama: "Silver Palace Akun", kategori: "Akun Game", url: "akun-silverpalace.html", img: "images/silverpalace-icon.jpg" },
+      { nama: "Vampir Diamond", kategori: "Game Currency", url: "vampir-topup.html", img: "images/vampir-icon.jpg" },
+      { nama: "Vampir Jasa Joki", kategori: "Jasa Joki", url: "jasa-joki-vampir.html", img: "images/vampir-icon.jpg" },
+      { nama: "Neverness to Everness Item", kategori: "Item Game", url: "item-game-nte.html", img: "images/nte-icon.jpg" },
+      { nama: "Silver Palace Item", kategori: "Item Game", url: "item-game-silverpalace.html", img: "images/silverpalace-icon.jpg" },
+      { nama: "Vampir Item", kategori: "Item Game", url: "item-game-vampir.html", img: "images/vampir-icon.jpg" },
+      { nama: "Vampir Akun", kategori: "Akun Game", url: "akun-vampir.html", img: "images/vampir-icon.jpg" },
+      { nama: "Fee MM / Rekber", kategori: "Jasa Rekber", url: "rekber.html", img: "images/icon-jasajoki.jpg" },
+      { nama: "Gmail Fresh", kategori: "Aplikasi", url: "aplikasi-gmail.html", img: "images/gmail-icon.jpg" },
+      { nama: "Gmail Old", kategori: "Aplikasi", url: "aplikasi-gmail.html", img: "images/gmail-icon.jpg" },
+      { nama: "Gmail Bekas", kategori: "Aplikasi", url: "aplikasi-gmail.html", img: "images/gmail-icon.jpg" }
+    ];
+
+    function cariProduk() {
+      const keyword = document.getElementById("searchInput").value.toLowerCase().trim();
+      const resultsContainer = document.getElementById("searchResults");
+      if (keyword === "") {
+        resultsContainer.style.display = "none";
+        resultsContainer.innerHTML = "";
+        return;
+      }
+      const filtered = produkList.filter(item => 
+        item.nama.toLowerCase().includes(keyword) || item.kategori.toLowerCase().includes(keyword)
+      );
+      if (filtered.length > 0) {
+        let html = "";
+        filtered.forEach(item => {
+          html += `<a href="${item.url}" class="search-item">
+            <img src="${item.img}" alt="${item.nama}">
+            <div>
+              <div class="item-title">${item.nama}</div>
+              <div class="item-cat">${item.kategori}</div>
+            </div>
+          </a>`;
+        });
+        resultsContainer.innerHTML = html;
+        resultsContainer.style.display = "block";
+      } else {
+        resultsContainer.innerHTML = `<div style="padding: 12px; text-align: center; color: var(--text-muted); font-size: 0.85rem;">Produk tidak ditemukan</div>`;
+        resultsContainer.style.display = "block";
+      }
+    }
+
+    let currentIndex = 0;
+    const slides = document.getElementById("promoSlides");
+    const dots = document.getElementsByClassName("dot");
+    const totalSlides = 3;
+
+    function showSlide(index) {
+      if (index >= totalSlides) { currentIndex = 0; }
+      else if (index < 0) { currentIndex = totalSlides - 1; }
+      else { currentIndex = index; }
+      slides.style.transform = "translateX(-" + (currentIndex * 33.333) + "%)";
+      for (let i = 0; i < dots.length; i++) {
+        dots[i].className = dots[i].className.replace(" active", "", 13);
+      }
+      dots[currentIndex].className += " active";
+    }
+
+    function currentSlide(index) {
+      showSlide(index);
+    }
+
+    setInterval(function() {
+      showSlide(currentIndex + 1);
+    }, 3500);
+  </script>
+  <script src="js/bat-hero.js"></script>
+  <script src="js/cat-hero.js"></script>
+</body>
+</html>

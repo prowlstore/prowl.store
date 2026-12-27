@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Semua Game - Prowl</title>
+  <!-- FontAwesome untuk ikon -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --bg-dark: #090d16;
+      --card-bg: #111827;
+      --border-color: #1f2937;
+      --text-main: #ffffff;
+      --text-muted: #9ca3af;
+      --accent-red: #ff3366;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
+    body { background-color: var(--bg-dark); color: var(--text-main); padding-bottom: 80px; }
+
+    /* HEADER */
+    header {
+      background-color: var(--card-bg);
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border-bottom: 1px solid var(--border-color);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .btn-back {
+      color: var(--text-main);
+      text-decoration: none;
+      font-size: 0.95rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background-color: var(--border-color);
+      flex-shrink: 0;
+    }
+    .btn-back:hover { color: var(--accent-red); }
+    .search-box-detail {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      background-color: var(--bg-dark);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 6px 12px;
+    }
+    .search-box-detail i { color: var(--text-muted); font-size: 0.85rem; margin-right: 8px; }
+    .search-box-detail input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--text-main);
+      font-size: 0.85rem;
+    }
+
+    /* DAFTAR GAME */
+    .container { max-width: 1000px; margin: 0 auto; padding: 15px; }
+    .page-title { font-size: 1.15rem; font-weight: 700; margin-bottom: 14px; }
+    .game-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+      gap: 14px;
+    }
+    .game-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      text-decoration: none;
+      color: var(--text-main);
+      transition: transform 0.2s;
+    }
+    .game-item:active { transform: scale(0.97); }
+    .game-item img {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      object-fit: cover;
+      border-radius: 16px;
+      border: 1px solid var(--border-color);
+      background-color: var(--card-bg);
+      display: block;
+    }
+    .game-item .game-title { margin-top: 8px; font-size: 0.85rem; line-height: 1.3; }
+    .empty-state { display: none; text-align: center; color: var(--text-muted); font-size: 0.85rem; padding: 40px 0; }
+
+    /* NAVIGASI BAWAH */
+    .aaq-bottom-nav {
+      position: fixed;
+      bottom: 0; left: 0;
+      width: 100%;
+      height: 65px;
+      background-color: var(--card-bg);
+      border-top: 1px solid var(--border-color);
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      z-index: 150;
+      box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.5);
+      padding: 0 10px;
+    }
+    .aaq-nav-item { display: flex; flex-direction: column; align-items: center; text-decoration: none; color: var(--text-muted); font-size: 11px; }
+    .aaq-nav-item i { font-size: 18px; margin-bottom: 4px; }
+    .aaq-nav-item.active { color: var(--accent-red); }
+    .aaq-nav-center { position: relative; top: -16px; }
+    .aaq-fab-btn {
+      width: 50px; height: 50px;
+      background-color: var(--accent-red);
+      border: 3px solid var(--bg-dark);
+      border-radius: 50%;
+      color: #ffffff;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+    }
+
+    /* MODAL */
+    .modal-overlay {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background-color: rgba(0, 0, 0, 0.7);
+      z-index: 200;
+      display: none;
+      backdrop-filter: blur(3px);
+      align-items: flex-end;
+    }
+    .modal-content {
+      background-color: var(--card-bg);
+      border-top: 1px solid var(--border-color);
+      border-top-left-radius: 20px;
+      border-top-right-radius: 20px;
+      padding: 20px;
+      width: 100%;
+      max-height: 85vh;
+      overflow-y: auto;
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 15px;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 10px;
+    }
+    .modal-title { font-size: 1rem; font-weight: 700; }
+    .close-modal { background: none; border: none; color: var(--text-muted); font-size: 1.2rem; cursor: pointer; }
+
+    /* TOMBOL ADMIN DI NAVIGASI BAWAH */
+    button.aaq-nav-item { background: none; border: none; cursor: pointer; }
+
+    /* MODAL KONTAK ADMIN */
+    .contact-card-btn {
+      background-color: var(--bg-dark);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 12px 15px;
+      text-decoration: none;
+      color: var(--text-main);
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.9rem;
+      transition: 0.2s;
+    }
+    .contact-card-btn:hover { border-color: var(--accent-red); background-color: #1f2937; }
+    .admin-note-box {
+      background-color: rgba(255, 51, 102, 0.08);
+      border: 1px solid rgba(255, 51, 102, 0.3);
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-bottom: 15px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+      text-align: center;
+    }
+    .admin-note-box b { color: var(--accent-red); }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header>
+    <a href="index.html" class="btn-back" title="Kembali">
+      <i class="fas fa-arrow-left"></i>
+    </a>
+    <div class="search-box-detail">
+      <i class="fas fa-search"></i>
+      <input type="text" id="searchInput" placeholder="Cari game..." oninput="renderGames()">
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="page-title">Semua Game</div>
+    <div class="game-grid" id="gameGrid"></div>
+    <div class="empty-state" id="emptyState">Game tidak ditemukan.</div>
+  </div>
+
+  <!-- MODAL POP-UP KONTAK & MEDIA SOSIAL -->
+  <div class="modal-overlay" id="adminModal" onclick="if (event.target === this) closeAdminModal()">
+    <div class="modal-content">
+      <div class="modal-header">
+        <div class="modal-title">Hubungi Admin & Sosmed</div>
+        <button class="close-modal" onclick="closeAdminModal()">✕</button>
+      </div>
+
+      <div class="admin-note-box">
+        ⚠️ Mohon bersabar dan <b>jangan spam chat</b>. Pesan Anda pasti akan dibalas oleh admin sesuai antrean. Terima kasih!
+      </div>
+
+      <div style="display: grid; gap: 8px; margin-bottom: 10px;">
+        <a href="https://wa.me/6285137997544" target="_blank" class="contact-card-btn">
+          <img src="images/icon-wa.jpg" alt="WA" style="width: 24px; height: 24px; border-radius: 5px; object-fit: cover;">
+          <span>WhatsApp</span>
+        </a>
+        <a href="https://www.instagram.com/aaqs.tore?psln=MTVwNTI1dnVkZGJrZQ==" target="_blank" class="contact-card-btn">
+          <img src="images/icon-ig.jpg" alt="IG" style="width: 24px; height: 24px; border-radius: 5px; object-fit: cover;">
+          <span>Instagram</span>
+        </a>
+        <a href="https://www.facebook.com/share/1dffrwPAKo/" target="_blank" class="contact-card-btn">
+          <img src="images/icon-fb.jpg" alt="FB" style="width: 24px; height: 24px; border-radius: 5px; object-fit: cover;">
+          <span>Facebook</span>
+        </a>
+        <a href="https://discord.com/users/1512298870326169600" target="_blank" class="contact-card-btn">
+          <img src="images/icon-dc.jpg" alt="DC" style="width: 24px; height: 24px; border-radius: 5px; object-fit: cover;">
+          <span>Discord</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Navigasi Bawah -->
+  <nav class="aaq-bottom-nav">
+    <a href="index.html" class="aaq-nav-item">
+      <i class="fas fa-home"></i>
+      <span>Beranda</span>
+    </a>
+    <a href="games.html" class="aaq-nav-item active">
+      <i class="fas fa-gamepad"></i>
+      <span>Layanan</span>
+    </a>
+    <div class="aaq-nav-center">
+      <a href="berita.html" class="aaq-fab-btn" title="Berita">
+        <i class="fas fa-newspaper"></i>
+      </a>
+    </div>
+    <a href="testimoni.html" class="aaq-nav-item">
+      <i class="fas fa-star"></i>
+      <span>Testimoni</span>
+    </a>
+    <button class="aaq-nav-item" onclick="openAdminModal()">
+      <i class="fas fa-headset"></i>
+      <span>Admin</span>
+    </button>
+  </nav>
+
+  <script src="js/data.js"></script>
+  <script>
+    // Daftar game dibaca otomatis dari js/data.js (AAQ_CATALOG).
+    // Game baru cukup ditambahkan di js/data.js, halaman ini ikut berubah.
+    function renderGames() {
+      const grid = document.getElementById("gameGrid");
+      const empty = document.getElementById("emptyState");
+
+      if (typeof AAQ_CATALOG === "undefined") {
+        grid.innerHTML = "";
+        empty.textContent = "Data game gagal dimuat. Pastikan file js/data.js ada.";
+        empty.style.display = "block";
+        return;
+      }
+
+      const keyword = document.getElementById("searchInput").value.trim().toLowerCase();
+      const hasil = Object.entries(AAQ_CATALOG).filter(([key, g]) => g.title.toLowerCase().includes(keyword));
+
+      grid.innerHTML = "";
+      hasil.forEach(([key, g]) => {
+        const a = document.createElement("a");
+        a.className = "game-item";
+        a.href = "detail-game.html?game=" + encodeURIComponent(key);
+
+        const img = document.createElement("img");
+        img.src = g.icon;
+        img.alt = g.title;
+        img.onerror = function () { this.onerror = null; this.src = "images/icon.jpg"; };
+
+        const title = document.createElement("div");
+        title.className = "game-title";
+        title.textContent = g.title;
+
+        a.appendChild(img);
+        a.appendChild(title);
+        grid.appendChild(a);
+      });
+
+      empty.textContent = "Game tidak ditemukan.";
+      empty.style.display = hasil.length === 0 ? "block" : "none";
+    }
+
+    function openAdminModal() {
+      document.getElementById('adminModal').style.display = 'flex';
+    }
+
+    function closeAdminModal() {
+      document.getElementById('adminModal').style.display = 'none';
+    }
+
+    renderGames();
+  </script>
+</body>
+</html>

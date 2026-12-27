@@ -1,0 +1,50 @@
+/* PROWL - Bat Hero Banner (hitam-merah, senada tema situs) */
+.bat-hero{--h:clamp(270px,74vw,420px);--bh-op:.4;--red:#ff3366;--ink:#05070c;position:relative;margin-bottom:25px;padding:calc(var(--h)*.5) 12px 16px;border-radius:14px;overflow:hidden;isolation:isolate;background:#090d16;color:#fff;box-shadow:0 6px 24px rgba(0,0,0,.45)}
+/* --bh-op = kekuatan animasi latar (0 = hilang, 1 = penuh). Coba .3 sampai .5 */
+.bh-scene{position:absolute;inset:0;z-index:0;opacity:var(--bh-op);pointer-events:none}
+.bh-scene>*{position:absolute}
+.bh-scene::after{content:"";position:absolute;inset:0;z-index:7;pointer-events:none;box-shadow:inset 0 0 60px rgba(0,0,0,.75)}
+
+.bh-sky{inset:0;z-index:0;background:radial-gradient(circle at 50% calc(var(--h)*.22),rgba(255,51,102,.55) 0,rgba(193,18,47,.38) 22%,transparent 58%),linear-gradient(180deg,#090d16 0%,#2a0711 48%,#5a0a1c 78%,#14040a 100%)}
+.bh-sky::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% calc(var(--h)*.22),rgba(255,51,102,.55),transparent 62%);opacity:0;animation:bhFlash 9s infinite}
+@keyframes bhFlash{0%,86%,100%{opacity:0}88%{opacity:.9}90%{opacity:.15}92%{opacity:.7}96%{opacity:0}}
+.bh-grain{inset:0;z-index:2;opacity:.35;mix-blend-mode:multiply;pointer-events:none;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .6 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+
+.bh-moon{z-index:1;left:50%;top:calc(var(--h)*.07);width:calc(var(--h)*.3);aspect-ratio:1;margin-left:calc(var(--h)*-.15);border-radius:50%;background:radial-gradient(circle at 36% 32%,#ff7a8f 0,#ff3366 34%,#a50e2c 70%,#5a0716 100%);box-shadow:0 0 30px 8px rgba(255,51,102,.55),0 0 90px 30px rgba(193,18,47,.4);animation:bhPulse 4.5s ease-in-out infinite}
+.bh-moon::before{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 62% 40%,rgba(0,0,0,.22) 0 9%,transparent 10%),radial-gradient(circle at 30% 64%,rgba(0,0,0,.2) 0 12%,transparent 13%),radial-gradient(circle at 70% 72%,rgba(0,0,0,.18) 0 6%,transparent 7%)}
+@keyframes bhPulse{50%{transform:scale(1.04);box-shadow:0 0 42px 12px rgba(255,51,102,.7),0 0 110px 38px rgba(193,18,47,.5)}}
+
+.bh-castle,.bh-tree{top:calc(var(--h)*.08);z-index:3;height:calc(var(--h)*.46);fill:var(--ink)}
+.bh-castle{left:-2%;aspect-ratio:3/4}
+.bh-tree{right:-3%;aspect-ratio:3/5}
+.bh-tree path{fill:none;stroke:var(--ink);stroke-linecap:round}
+.bh-tree .tk{fill:var(--ink);stroke:none}
+.bh-win{fill:var(--red);animation:bhFlick 3.2s infinite}
+@keyframes bhFlick{0%,100%{opacity:1}8%{opacity:.35}12%{opacity:1}55%{opacity:.8}58%{opacity:.2}62%{opacity:1}}
+
+.bh-fog{left:-50%;width:200%;top:calc(var(--h)*.28);height:calc(var(--h)*.3);z-index:4;pointer-events:none;background:radial-gradient(ellipse 18% 50% at 12% 70%,rgba(255,80,110,.2),transparent 70%),radial-gradient(ellipse 22% 45% at 40% 80%,rgba(255,51,102,.16),transparent 70%),radial-gradient(ellipse 18% 50% at 70% 65%,rgba(255,80,110,.2),transparent 70%),radial-gradient(ellipse 22% 45% at 92% 80%,rgba(255,51,102,.16),transparent 70%);animation:bhDrift 26s linear infinite alternate}
+.bh-fog.b{top:calc(var(--h)*.36);height:calc(var(--h)*.2);opacity:.8;animation-duration:38s;animation-direction:alternate-reverse}
+@keyframes bhDrift{to{transform:translateX(22%)}}
+
+
+.bh-bats{position:absolute;inset:0;z-index:1;opacity:calc(var(--bh-op) + .3);pointer-events:none;overflow:hidden}
+.bh-bat{position:absolute;left:0;top:0;will-change:transform;fill:#05070c;stroke:rgba(255,51,102,.55);stroke-width:.9}
+.bh-bat svg{display:block;width:100%;height:auto;overflow:visible}
+.bh-bat .l,.bh-bat .r{transform-origin:32px 15px}
+.bh-bat .l{animation:bhFlapL var(--f,.26s) ease-in-out infinite alternate}
+.bh-bat .r{animation:bhFlapR var(--f,.26s) ease-in-out infinite alternate}
+@keyframes bhFlapL{from{transform:rotate(-20deg)}to{transform:rotate(24deg)}}
+@keyframes bhFlapR{from{transform:rotate(20deg)}to{transform:rotate(-24deg)}}
+
+.bh-ember{bottom:-6px;left:var(--x);width:var(--s);height:var(--s);z-index:5;border-radius:50%;background:#ff6a85;box-shadow:0 0 6px 2px rgba(255,51,102,.8);opacity:0;animation:bhRise var(--d) linear var(--dl) infinite}
+@keyframes bhRise{0%{transform:translate(0,0);opacity:0}10%{opacity:.9}100%{transform:translate(var(--dx),calc(var(--h)*-.9));opacity:0}}
+
+
+.bat-hero.bh-off *{animation-play-state:paused!important}
+@media(prefers-reduced-motion:reduce){.bat-hero *{animation:none!important}}
+.bat-hero .promo-slider-container{position:relative;z-index:2;margin:0;box-shadow:0 8px 24px rgba(0,0,0,.6)}
+.bh-arrow{position:absolute;top:calc(var(--h)*.5 - 48px);z-index:3;width:38px;height:38px;border:0;border-radius:50%;background:rgba(255,255,255,.14);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:#fff;font-size:.9rem;display:flex;align-items:center;justify-content:center;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .2s,transform .15s}
+.bh-arrow.prev{left:12px}
+.bh-arrow.next{right:12px}
+.bh-arrow:active{background:#ff3366;transform:scale(.92)}
+@media(hover:hover){.bh-arrow:hover{background:#ff3366}}
