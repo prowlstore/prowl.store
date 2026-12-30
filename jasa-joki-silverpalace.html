@@ -36,11 +36,16 @@
     .product-card:hover { border-color: var(--accent-red); transform: translateY(-2px); }
 
     .p-title { font-size: 0.95rem; font-weight: 700; color: var(--text-main); margin-bottom: 6px; }
+    .p-district-img { width: 100%; aspect-ratio: 16 / 8; object-fit: cover; border-radius: 8px; border: 1px solid var(--border-color); display: block; margin-bottom: 10px; }
+    .p-actions { display: flex; gap: 8px; }
+    .btn-card-cart, .btn-card-buy { border: none; padding: 8px 12px; border-radius: 7px; font-size: 0.78rem; font-weight: 700; cursor: pointer; }
+    .btn-card-cart { background-color: var(--border-color); color: var(--text-main); }
+    .btn-card-buy { background-color: var(--accent-red); color: #ffffff; }
     
     .p-info-box { background: var(--bg-dark); padding: 10px; border-radius: 8px; border: 1px solid var(--border-color); font-size: 0.78rem; color: var(--text-muted); display: grid; gap: 4px; margin-bottom: 10px; line-height: 1.4; }
     .p-info-box span { color: #10b981; font-weight: 600; }
 
-    .p-footer-actions { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border-color); padding-top: 8px; font-size: 0.75rem; }
+    .p-footer-actions { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; border-top: 1px solid var(--border-color); padding-top: 8px; font-size: 0.75rem; }
     .p-price { font-size: 1rem; font-weight: 700; color: var(--accent-red); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .old-price { font-size: 0.8rem; color: var(--text-muted); text-decoration: line-through; font-weight: normal; }
     
@@ -112,7 +117,7 @@
     <div class="product-list" id="vipProductList"></div>
     <div class="section-title" style="margin-top: 20px;"><span>Ultimate Package</span></div>
     <div class="product-list" id="ultimateProductList"></div>
-    <div class="section-title" style="margin-top: 20px;"><span>Quest &amp; Build</span></div>
+    <div class="section-title" style="margin-top: 20px;"><span>Quest</span></div>
     <div class="product-list" id="questProductList"></div>
   </div>
 
@@ -253,41 +258,29 @@
 
   <script>
     const exploreProducts = [
-      {"nama": "Explore Map 100% - All Map", "harga": 400000, "dollar": "$34"},
-      {"nama": "Explore Map 100% - UMI Branch Quarter", "harga": 18000, "dollar": "$2"},
-      {"nama": "Explore Map 100% - Sentinel", "harga": 24500, "dollar": "$2"},
-      {"nama": "Explore Map 100% - Finance Quarter", "harga": 26000, "dollar": "$2"},
-      {"nama": "Explore Map 100% - First Crown", "harga": 29000, "dollar": "$2"},
-      {"nama": "Explore Map 100% - Bridgehead", "harga": 32500, "dollar": "$3"},
-      {"nama": "Explore Map 100% - Riverside", "harga": 32500, "dollar": "$3"},
-      {"nama": "Explore Map 100% - Meadow", "harga": 32500, "dollar": "$3"},
-      {"nama": "Explore Map 100% - Boutique", "harga": 35000, "dollar": "$3"},
-      {"nama": "Explore Map 100% - North Church Quarter", "harga": 35500, "dollar": "$3"},
-      {"nama": "Explore Map 100% - South Church Quarter", "harga": 39000, "dollar": "$3"},
-      {"nama": "Explore Map 100% - Felix", "harga": 45000, "dollar": "$4"},
-      {"nama": "Explore Map 100% - Central Toroid", "harga": 48500, "dollar": "$4"}
+      {"nama": "Explore Map 100% - Morgue Street (4 Map)", "harga": 85000, "dollar": "$5", "img": "images/district-morgue-street.jpg"},
+      {"nama": "Explore Map 100% - Four Crowns Street (6 Map)", "harga": 125000, "dollar": "$7", "img": "images/district-four-crowns-street.jpg"},
+      {"nama": "Explore Map 100% - Dayfair Way (2 Map)", "harga": 45000, "dollar": "$3", "img": "images/district-dayfair-way.jpg"},
+      {"nama": "Explore Map 100% - All Map", "harga": 250000, "dollar": "$14"}
     ];
 
     const pilotingProducts = [
       {"nama": "Account Piloting - Daily", "harga": 5000, "dollar": "$1"},
-      {"nama": "Account Piloting - Weekly", "harga": 38000, "dollar": "$3"},
-      {"nama": "Account Piloting - Monthly", "harga": 150000, "dollar": "$13"}
+      {"nama": "Account Piloting - Weekly", "harga": 40000, "dollar": "$3"},
+      {"nama": "Account Piloting - Monthly", "harga": 150000, "dollar": "$9"}
     ];
 
     const vipProducts = [
-      {"nama": "VIP Package - Weekly", "harga": 50000, "dollar": "$4"},
-      {"nama": "VIP Package - Monthly", "harga": 250000, "dollar": "$21"}
+      {"nama": "VIP Package - Weekly", "harga": 50000, "dollar": "$3"},
+      {"nama": "VIP Package - Monthly", "harga": 250000, "dollar": "$14"}
     ];
 
     const ultimateProducts = [
-      {"nama": "Ultimate Package (Full Service) - Monthly", "harga": 900000, "dollar": "$75"}
+      {"nama": "Ultimate Package (Full Service) - Monthly", "harga": 650000, "dollar": "$36"}
     ];
 
     const questProducts = [
-      {"nama": "Main Quest (per quest)", "harga": 30000, "dollar": "$3"},
-      {"nama": "Side Quest", "harga": null, "dollar": null},
-      {"nama": "Event Quest", "harga": null, "dollar": null},
-      {"nama": "Character Build", "harga": null, "dollar": null}
+      {"nama": "Main Quest (per quest)", "harga": 30000, "dollar": "$2"}
     ];
 
     let produkAktif = { nama: "", isi: "", harga: 0 };
@@ -300,17 +293,35 @@
     function renderProducts(containerId, products) {
       let html = "";
       products.forEach((p) => {
-        let priceHtml = p.harga === null ? "-" : `Rp ${p.harga.toLocaleString('id-ID')} / ${p.dollar}`;
+        let priceHtml = `Rp ${p.harga.toLocaleString('id-ID')} / ${p.dollar}`;
+        let imgHtml = p.img ? `<img class="p-district-img" src="${p.img}" alt="${p.nama}">` : "";
         html += `
           <div class="product-card" onclick='bukaDetail(${JSON.stringify(p)})'>
+            ${imgHtml}
             <div class="p-title">${p.nama}</div>
             <div class="p-footer-actions">
               <div class="p-price">${priceHtml}</div>
+              <div class="p-actions">
+                <button class="btn-card-cart" onclick='event.stopPropagation(); tambahLangsung(${JSON.stringify(p)})'>+ Keranjang</button>
+                <button class="btn-card-buy" onclick='event.stopPropagation(); pesanLangsung(${JSON.stringify(p)})'>Pesan Sekarang</button>
+              </div>
             </div>
           </div>
         `;
       });
       document.getElementById(containerId).innerHTML = html;
+    }
+
+    function tambahLangsung(p) {
+      produkAktif.nama = p.nama;
+      produkAktif.harga = p.harga;
+      tambahkanKeKeranjangDariCalc();
+    }
+
+    function pesanLangsung(p) {
+      produkAktif.nama = p.nama;
+      produkAktif.harga = p.harga;
+      langsungPesanDariCalc();
     }
 
     function loadProductsToUI() {
@@ -327,7 +338,7 @@
       
       document.getElementById('modalProductTitle').innerText = p.nama;
       document.getElementById('modalDetailIsi').innerHTML = "";
-      document.getElementById('modalHargaText').innerText = p.harga === null ? "-" : `Rp ${p.harga.toLocaleString('id-ID')} / ${p.dollar}`;
+      document.getElementById('modalHargaText').innerText = `Rp ${p.harga.toLocaleString('id-ID')} / ${p.dollar}`;
       
       document.getElementById('calcModal').style.display = 'flex';
     }
@@ -335,7 +346,6 @@
     function closeCalcModal() { document.getElementById('calcModal').style.display = 'none'; }
 
     function tambahkanKeKeranjangDariCalc() {
-      if (produkAktif.harga === null) { closeCalcModal(); openAdminModal(); return; }
       let cart = JSON.parse(localStorage.getItem('cart')) || [];
       cart.push({ name: produkAktif.nama, price: produkAktif.harga, formatted: `Rp ${produkAktif.harga.toLocaleString('id-ID')}` });
       localStorage.setItem('cart', JSON.stringify(cart));
@@ -346,7 +356,6 @@
     }
 
     function langsungPesanDariCalc() {
-      if (produkAktif.harga === null) { closeCalcModal(); openAdminModal(); return; }
       let text = `Halo Admin PROWL Store, saya ingin memesan jasa joki:\n\n- ${produkAktif.nama}\n• Total Harga: Rp ${produkAktif.harga.toLocaleString('id-ID')}\n\nMohon instruksi selanjutnya!`;
       window.currentOrderText = text;
 
